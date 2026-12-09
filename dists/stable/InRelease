@@ -1,0 +1,32 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+Origin: LAN//DROP
+Label: LAN//DROP
+Suite: stable
+Codename: stable
+Architectures: amd64
+Components: main
+Description: LAN//DROP APT repository
+Date: Wed, 09 Dec 2026 15:23:55 GMT
+MD5Sum:
+ 5d5cd3d3eb805def70364c14413881c8              598 main/binary-amd64/Packages
+ 275903cb03d454226961cb0857181f0c              426 main/binary-amd64/Packages.gz
+SHA256:
+ 256874f73362422140fb65fd66dd56cb0ef5fa8341265011c1065a92f3f1a22a              598 main/binary-amd64/Packages
+ b26b649ddcf7c59c578021c36f02a5745dd30bf718c82654b6bd8e43e8bccf03              426 main/binary-amd64/Packages.gz
+
+-----BEGIN PGP SIGNATURE-----
+
+iQGzBAEBCgAdFiEEiznBdwMaXM5pgCdYPmcsPbxFqokFAmsZcosACgkQPmcsPbxF
+qomIrQv/enbvzURgIHj8hzOt4NHE9RRqC7UyBcnlioRk62rtHJqI0neO0/IHFRfd
+YSqxfVCB0CYImEyaPZIPJ78OHopk6HmbyCUBgKYzfGDwlm3GpNFcudzP/3slGJQ6
+IxazGC0a4uCmcBB+Ys9feQQrbFqp806HckDW4VSJ3iqHAcNrT9n17DeEYzzS5qQ9
+5yVEH8IkvktMDuDaQsm35lXmiCuqQC71cOuf0Cov2kZ3z8OH7y8yOmAo6xdMiXud
+MBYQsm0vX7KZCi+WLm5R5GPwVwOnsp5Z1dHxZM7x81P4oQ8t3jXUpumfdyqReEMW
+9NjivqfRWXuDKt34kf6IE0WbDpUO5cGmYspC5drQN3p7YAd5hIQVhd0GO847q2sL
+q2RQtb6HfeBP3wUKhZ196gHG5DI4McBNNIlRi4NwqWpUqIdHqcUEY4idYrgTh1DO
+geqzK4K5cej43owXP5hWmMkMM+so++x+McH/2q5opj/Z/BT3OEipf92QxiEHKbba
+9kYQjWlW
+=SHKF
+-----END PGP SIGNATURE-----
