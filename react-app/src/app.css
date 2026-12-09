@@ -1,0 +1,174 @@
+/* React desktop app tweaks on top of the shared brutalist theme. */
+
+:root {
+  --modal-bg: var(--panel);
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  overflow-y: auto;
+}
+
+.desktop-badge {
+  margin-left: 10px;
+  padding: 3px 6px 2px;
+  border: 1.5px solid var(--line);
+  border-radius: 5px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-family: var(--font-mono);
+  font-size: 0.5rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  transform: rotate(1deg);
+}
+
+.settings-toggle svg {
+  width: 15px;
+  height: 15px;
+}
+
+.btn--accent {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.btn--accent:hover {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.drop-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.drop-actions .btn {
+  flex: 1 1 auto;
+}
+
+.device-chip {
+  align-self: flex-start;
+  margin-top: 12px;
+}
+
+.file__get {
+  cursor: pointer;
+}
+
+.file__pct {
+  white-space: nowrap;
+}
+
+/* Settings dialog ---------------------------------------------------------- */
+
+.modal-backdrop {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(4, 12, 4, 0.62);
+  backdrop-filter: blur(3px);
+}
+
+.modal {
+  width: min(430px, 100%);
+  padding: 18px 20px 20px;
+  background: var(--modal-bg);
+  border: var(--border);
+  border-radius: var(--radius);
+  box-shadow: 9px 9px 0 var(--shadow-color);
+}
+
+.modal .panel__head {
+  margin-bottom: 16px;
+}
+
+.modal__close {
+  width: 30px;
+  height: 30px;
+  border: var(--border-thin);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.modal__close:hover {
+  background: var(--danger);
+  color: #fff;
+}
+
+.field {
+  display: block;
+  margin-bottom: 14px;
+}
+
+.field .micro {
+  display: block;
+  margin-bottom: 6px;
+}
+
+.field input {
+  width: 100%;
+  padding: 10px 11px;
+  border: var(--border-thin);
+  border-radius: 9px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+.field input::placeholder {
+  color: var(--muted);
+  opacity: 0.7;
+}
+
+.field small {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  line-height: 1.5;
+}
+
+.modal__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+/* Scrollbars --------------------------------------------------------------- */
+
+::-webkit-scrollbar {
+  width: 12px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--muted);
+  border: 3px solid var(--bg);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-strong);
+}

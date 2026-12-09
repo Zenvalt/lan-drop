@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LAN//DROP Island</title>
+    <style>
+      * { box-sizing: border-box; }
+      :root {
+        --glass: rgba(16, 26, 22, 0.48);
+        --glass-2: rgba(255, 255, 255, 0.16);
+        --line: rgba(255, 255, 255, 0.34);
+        --ink: #ffffff;
+        --muted: rgba(255, 255, 255, 0.62);
+        --acid: #c9ff4f;
+      }
+      html, body {
+        margin: 0;
+        min-height: 100vh;
+        background: transparent;
+        color: var(--ink);
+        font-family: "Segoe UI", system-ui, sans-serif;
+        overflow: hidden;
+      }
+      .island {
+        position: fixed;
+        top: 0;
+        left: 50%;
+        width: 150px;
+        height: 38px;
+        transform: translateX(-50%);
+        background:
+          radial-gradient(circle at 18% 0%, rgba(201,255,79,.16), transparent 42%),
+          linear-gradient(140deg, rgba(255,255,255,.22), rgba(255,255,255,.04) 45%, var(--glass));
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        box-shadow:
+          0 30px 90px rgba(0, 0, 0, 0.5),
+          0 0 40px rgba(201,255,79,.08),
+          inset 0 1px 0 rgba(255,255,255,.42),
+          inset 0 -1px 0 rgba(255,255,255,.1);
+        backdrop-filter: blur(40px) saturate(200%);
+        -webkit-backdrop-filter: blur(40px) saturate(200%);
+        overflow: hidden;
+        transition:
+          width .46s cubic-bezier(.22, 1, .36, 1),
+          height .46s cubic-bezier(.22, 1, .36, 1),
+          border-radius .46s cubic-bezier(.22, 1, .36, 1);
+        z-index: 10;
+      }
+      .island.open { width: 380px; height: 330px; border-radius: 28px; }
+      .island.drop-target { border-color: var(--acid); box-shadow: 0 0 0 2px rgba(201,255,79,.25), 0 24px 70px rgba(0,0,0,.42); }
+      .dot {
+        position: absolute;
+        left: 50%; top: 50%;
+        width: 9px; height: 9px;
+        margin: -4.5px 0 0 -4.5px;
+        border-radius: 50%;
+        background: var(--acid);
+        box-shadow: 0 0 12px var(--acid);
+        animation: pulse 2s ease-in-out infinite;
+      }
+      @keyframes pulse { 50% { opacity: .45; } }
+      .grip { display: none; width: 34px; height: 4px; margin: 8px auto 0; border-radius: 4px; background: var(--acid); opacity: .7; }
+      .view { display: none; padding: 6px 18px 16px; height: 100%; }
+      .island.open .view { display: block; }
+      .island.open .dot { display: none; }
+      .island.open .grip { display: block; }
+      h2 { margin: 12px 0 10px; font: 600 11px/1 "Segoe UI", system-ui, sans-serif; letter-spacing: .08em; color: rgba(255,255,255,.82); text-transform: uppercase; }
+      .devices { display: none; }
+      .device {
+        display: flex; align-items: center; gap: 8px;
+        padding: 8px 10px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: rgba(255,255,255,.07);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        font: 600 11px/1.2 "Segoe UI", system-ui, sans-serif;
+        text-transform: uppercase;
+      }
+      .device.offline { opacity: .45; border-style: dashed; }
+      .device.drop { background: rgba(183,255,59,.18); border-color: var(--acid); }
+      .device .state { margin-left: auto; font-size: 9px; color: var(--muted); }
+      .actions { display: flex; gap: 8px; margin-top: 10px; }
+      button {
+        flex: 1;
+        padding: 9px 10px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: rgba(255,255,255,.09);
+        border-color: rgba(255,255,255,.28);
+        color: var(--ink);
+        font: 600 10px/1 "Segoe UI", system-ui, sans-serif;
+        letter-spacing: .06em;
+        cursor: pointer;
+      }
+      button.primary { background: var(--acid); color: #071006; border-color: var(--acid); }
+      .island__blur {
+        position: absolute;
+        inset: -24px;
+        border-radius: inherit;
+        pointer-events: none;
+        z-index: 0;
+        background:
+          radial-gradient(circle at 18% 12%, rgba(201,255,79,.28), transparent 46%),
+          radial-gradient(circle at 82% 88%, rgba(160,225,255,.20), transparent 52%),
+          radial-gradient(circle at 50% 50%, rgba(255,255,255,.10), transparent 62%);
+        filter: blur(26px);
+        opacity: .95;
+      }
+      .island > *:not(.island__blur) { position: relative; z-index: 1; }
+      .plus-tile {
+        width: 116px;
+        height: 116px;
+        margin: 34px auto 0;
+        border-radius: 26px;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        background: linear-gradient(145deg, rgba(255,255,255,.24), rgba(255,255,255,.05));
+        border: 1px solid rgba(255,255,255,.42);
+        box-shadow:
+          inset 0 1px 0 rgba(255,255,255,.5),
+          0 18px 40px rgba(0,0,0,.32),
+          0 0 30px rgba(201,255,79,.16);
+        backdrop-filter: blur(24px) saturate(180%);
+        -webkit-backdrop-filter: blur(24px) saturate(180%);
+        transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+      }
+      .plus-tile:hover {
+        transform: scale(1.04);
+        border-color: var(--acid);
+        box-shadow:
+          inset 0 1px 0 rgba(255,255,255,.6),
+          0 22px 50px rgba(0,0,0,.36),
+          0 0 40px rgba(201,255,79,.28);
+      }
+      .plus-tile__icon {
+        font: 200 58px/1 "Segoe UI", system-ui, sans-serif;
+        color: #ffffff;
+        text-shadow: 0 0 22px rgba(201,255,79,.55);
+        transform: translateY(-3px);
+      }
+      .hint { margin: 12px 0 0; font: 500 10px/1.4 "Segoe UI", system-ui, sans-serif; color: var(--muted); letter-spacing: .02em; }
+      .offer { display: none; height: 100%; padding: 18px; }
+      .island.open.offer-mode .view, .island.open.offer-mode .grip { display: none; }
+      .island.open.offer-mode .offer { display: block; }
+      .offer h2 { margin-top: 6px; }
+      .offer-from { color: var(--muted); font: 10px monospace; margin: 18px 0 6px; }
+      .offer-name { font: 700 15px/1.3 system-ui; margin-bottom: 22px; word-break: break-all; }
+      .addview { display: none; height: 100%; padding: 16px 18px; }
+      .island.open.add-mode .view,
+      .island.open.add-mode .grip,
+      .island.open.add-mode .offer { display: none; }
+      .island.open.add-mode .addview { display: block; }
+      .addview h2 { margin-top: 4px; }
+      .addview__body { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+      .addview__qr { width: 90px; height: 90px; flex: 0 0 auto; padding: 5px; background: #fff; border-radius: 10px; }
+      .addview__qr svg { width: 100%; height: auto; display: block; }
+      .addview__copy { min-width: 0; flex: 1 1 auto; }
+      .addview__code { color: var(--acid); font: 700 20px/1 monospace; letter-spacing: .1em; margin-bottom: 6px; }
+      .addview__link { color: var(--muted); font: 9px/1.4 monospace; word-break: break-all; }
+      .addview__label { display: block; margin: 14px 0 5px; color: var(--muted); font: 700 9px/1 monospace; letter-spacing: .1em; text-transform: uppercase; }
+      .addview input {
+        width: 100%;
+        padding: 8px 10px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: rgba(255,255,255,.05);
+        color: var(--ink);
+        font: 700 11px/1 monospace;
+        text-transform: uppercase;
+        outline: none;
+      }
+      .addview input:focus { border-color: var(--acid); }
+      .addview .actions { margin-top: 12px; }
+      .setup { display: none; }
+      code { color: var(--acid); }
+    </style>
+  </head>
+  <body>
+    <div class="island" id="island">
+      <div class="island__blur" aria-hidden="true"></div>
+      <div class="dot"></div>
+      <div class="grip"></div>
+      <div class="view" id="share-view">
+        <h2>Add device</h2>
+        <div class="plus-tile" id="add" role="button" tabindex="0" aria-label="Add device">
+          <span class="plus-tile__icon" aria-hidden="true">+</span>
+        </div>
+        <p class="hint" id="hint">Open this island on another device</p>
+      </div>
+      <div class="offer" id="offer-view">
+        <h2>Incoming file</h2>
+        <div class="offer-from" id="offer-from"></div>
+        <div class="offer-name" id="offer-name"></div>
+        <div class="actions">
+          <button class="primary" id="accept">ACCEPT</button>
+          <button id="decline">DECLINE</button>
+        </div>
+      </div>
+      <div class="addview" id="add-view">
+        <h2>Add device</h2>
+        <div class="addview__body">
+          <figure class="addview__qr" id="add-qr"></figure>
+          <div class="addview__copy">
+            <div class="addview__code" id="add-code"></div>
+            <div class="addview__link" id="add-link"></div>
+          </div>
+        </div>
+        <label class="addview__label" for="device-name">Device name</label>
+        <input id="device-name" maxlength="16" spellcheck="false" autocomplete="off" />
+        <div class="actions">
+          <button id="copy-pair">COPY LINK</button>
+          <button class="primary" id="save-name">SAVE</button>
+          <button id="add-back">BACK</button>
+        </div>
+      </div>
+    </div>
+    <input type="file" id="file" multiple hidden />
+
+    <script src="/vendor/qrcode.js"></script>
+    <script>
+      const qs = new URLSearchParams(location.search);
+      const server = (qs.get('server') || location.origin).replace(/\/$/, '');
+      const island = document.getElementById('island');
+      const devicesEl = document.getElementById('devices');
+      const hint = document.getElementById('hint');
+      const fileInput = document.getElementById('file');
+      const offerView = document.getElementById('offer-view');
+
+      function makeId() {
+        if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+        return 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
+      }
+
+      let id = qs.get('id') || localStorage.getItem('landrop-island-id') || makeId();
+      localStorage.setItem('landrop-island-id', id);
+      let name = (qs.get('name') || localStorage.getItem('landrop-island-name') || detectName()).toUpperCase().slice(0, 16);
+      let type = (qs.get('type') || detectType()).toUpperCase();
+      localStorage.setItem('landrop-island-name', name);
+
+      let devices = [];
+      let currentOffer = null;
+
+      function detectType() {
+        const ua = navigator.userAgent;
+        if (/iPhone/i.test(ua)) return 'IPHONE';
+        if (/iPad|Tablet/i.test(ua)) return 'TABLET';
+        if (/Android/i.test(ua)) return 'PHONE';
+        if (/Macintosh/i.test(ua)) return 'MACBOOK';
+        if (/Linux/i.test(ua)) return 'LINUX';
+        return 'PC';
+      }
+      function detectName() {
+        const t = detectType();
+        return t === 'PC' ? 'DESKTOP' : t;
+      }
+      function icon(t) {
+        if (t === 'PHONE' || t === 'IPHONE' || t === 'TABLET') return '📱';
+        return '💻';
+      }
+
+      island.addEventListener('mouseenter', () => {
+        island.classList.add('open');
+        postToHost('hover-open');
+      });
+      island.addEventListener('mouseleave', () => {
+        if (!currentOffer && !island.classList.contains('add-mode')) {
+          island.classList.remove('open');
+          postToHost('hover-close');
+        }
+      });
+
+      async function register() {
+        await fetch(server + '/api/register?id=' + encodeURIComponent(id) +
+          '&label=' + encodeURIComponent(name) + '&type=' + encodeURIComponent(type), { method: 'POST' });
+      }
+
+      async function loadDevices() {
+        const res = await fetch(server + '/api/devices');
+        const data = await res.json();
+        devices = data.devices || [];
+        renderDevices();
+      }
+
+      function renderDevices() {
+        if (!devicesEl) return;
+        devicesEl.innerHTML = '';
+        if (!devices.length) {
+          devicesEl.textContent = 'NO DEVICES YET';
+          return;
+        }
+        for (const d of devices) {
+          const row = document.createElement('div');
+          row.className = 'device' + (d.online ? '' : ' offline');
+          row.innerHTML = '<span>' + icon(d.type) + '</span><span>' + esc(d.label) +
+            (d.id === id ? ' (YOU)' : '') + '</span><span class="state">' +
+            (d.online ? esc(d.type) + ' / ONLINE' : 'OFFLINE') + '</span>';
+          if (d.online && d.id !== id) {
+            row.addEventListener('dragover', (e) => { e.preventDefault(); row.classList.add('drop'); });
+            row.addEventListener('dragleave', () => row.classList.remove('drop'));
+            row.addEventListener('drop', (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              row.classList.remove('drop');
+              sendOffer(d.id, e.dataTransfer.files);
+            });
+          }
+          devicesEl.appendChild(row);
+        }
+      }
+
+      function esc(s) {
+        return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+      }
+
+      function postToHost(message) {
+        try {
+          if (window.electronAPI && window.electronAPI.resize) {
+            window.electronAPI.resize(message);
+          } else if (window.chrome && window.chrome.webview) {
+            window.chrome.webview.postMessage(message);
+          }
+        } catch (e) {}
+      }
+
+      async function sendOffer(to, files) {
+        for (const file of files) {
+          const url = server + '/api/offer?to=' + encodeURIComponent(to) +
+            '&name=' + encodeURIComponent(file.name) + '&type=' + encodeURIComponent(file.type || 'application/octet-stream');
+          const res = await fetch(url, { method: 'POST', body: file, headers: { 'x-client-id': id, 'x-client-label': name } });
+          if (res.ok) hint.textContent = 'OFFER SENT: ' + file.name;
+        }
+      }
+
+      island.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        island.classList.add('drop-target');
+      });
+      island.addEventListener('dragleave', () => island.classList.remove('drop-target'));
+      island.addEventListener('drop', async (e) => {
+        e.preventDefault();
+        island.classList.remove('drop-target');
+        if (!e.dataTransfer.files.length) return;
+        for (const d of devices) {
+          if (d.online && d.id !== id) await sendOffer(d.id, e.dataTransfer.files);
+        }
+        hint.textContent = 'FILE SENT TO ALL DEVICES';
+      });
+
+      const addView = document.getElementById('add-view');
+      let pairToken = null;
+      let pairUrl = server;
+      let pairTimer = null;
+
+      function drawQr(text) {
+        const qrEl = document.getElementById('add-qr');
+        if (typeof window.qrcode !== 'function') {
+          qrEl.textContent = 'QR';
+          return;
+        }
+        try {
+          const qr = window.qrcode(0, 'M');
+          qr.addData(text);
+          qr.make();
+          qrEl.innerHTML = qr.createSvgTag({ cellSize: 3, margin: 2, scalable: true });
+        } catch (e) {
+          qrEl.textContent = 'QR';
+        }
+      }
+
+      async function startPairing() {
+        document.getElementById('device-name').value = name;
+        document.getElementById('add-code').textContent = 'SCAN WITH PHONE';
+
+        try {
+          const response = await fetch(server + '/api/pair', { method: 'POST' });
+          const data = await response.json();
+          pairToken = data.token;
+          pairUrl = `${server}/mobile.html?pair=${pairToken}&server=${encodeURIComponent(server)}`;
+          document.getElementById('add-link').textContent = pairUrl;
+          drawQr(pairUrl);
+        } catch {
+          document.getElementById('add-code').textContent = 'PAIRING ERROR';
+          return;
+        }
+
+        if (pairTimer) clearInterval(pairTimer);
+        pairTimer = setInterval(async () => {
+          try {
+            const status = await fetch(server + '/api/pair/' + pairToken);
+            const data = await status.json();
+            if (data.claimed) {
+              clearInterval(pairTimer);
+              pairTimer = null;
+              document.getElementById('add-code').textContent = 'DEVICE ADDED';
+              loadDevices();
+            }
+          } catch {}
+        }, 1500);
+      }
+
+      function renderAddView() {
+        startPairing();
+      }
+
+      function showAddView() {
+        island.classList.add('open', 'add-mode');
+        renderAddView();
+        postToHost('open');
+      }
+
+      function hideAddView() {
+        island.classList.remove('add-mode');
+        if (pairTimer) clearInterval(pairTimer);
+        pairTimer = null;
+      }
+
+      const addTile = document.getElementById('add');
+      addTile.addEventListener('click', showAddView);
+      addTile.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          showAddView();
+        }
+      });
+      document.getElementById('add-back').addEventListener('click', hideAddView);
+
+      document.getElementById('copy-pair').addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(pairUrl); hint.textContent = 'LINK COPIED'; }
+        catch { hint.textContent = 'COPY FAILED'; }
+      });
+
+      document.getElementById('save-name').addEventListener('click', () => {
+        const next = document.getElementById('device-name').value.trim().toUpperCase().slice(0, 16) || name;
+        localStorage.setItem('landrop-device-name', next);
+        const url = new URL(location.href);
+        url.searchParams.set('name', next);
+        location.href = url.toString();
+      });
+
+      async function pollOffers() {
+        const res = await fetch(server + '/api/offers?client=' + encodeURIComponent(id));
+        const data = await res.json();
+        const incoming = (data.offers || []).find((o) => o.to === id);
+        if (incoming && !currentOffer) {
+          currentOffer = incoming;
+          document.getElementById('offer-from').textContent = 'FROM ' + incoming.fromLabel;
+          document.getElementById('offer-name').textContent = incoming.name + ' / ' + Math.round(incoming.size / 1024) + ' KB';
+          island.classList.add('open', 'offer-mode');
+          postToHost('open');
+        }
+      }
+
+      async function resolveOffer(action) {
+        if (!currentOffer) return;
+        await fetch(server + '/api/offers/' + currentOffer.id + '/' + action, {
+          method: 'POST', headers: { 'x-client-id': id },
+        });
+        currentOffer = null;
+        island.classList.remove('offer-mode');
+        island.classList.remove('open');
+        postToHost('close');
+        hint.textContent = action === 'accept' ? 'FILE ACCEPTED' : 'FILE DECLINED';
+      }
+
+      document.getElementById('accept').addEventListener('click', () => resolveOffer('accept'));
+      document.getElementById('decline').addEventListener('click', () => resolveOffer('decline'));
+
+      register();
+      loadDevices();
+      setInterval(() => { register(); loadDevices(); pollOffers(); }, 2000);
+
+      try {
+        const es = new EventSource(server + '/api/events?client=' + encodeURIComponent(id) +
+          '&label=' + encodeURIComponent(name) + '&type=' + encodeURIComponent(type));
+        es.addEventListener('file:add', (e) => {
+          try { hint.textContent = 'NEW FILE: ' + JSON.parse(e.data).name; } catch {}
+        });
+      } catch {}
+
+      postToHost('ready');
+    </script>
+  </body>
+</html>

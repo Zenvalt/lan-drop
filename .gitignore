@@ -1,0 +1,24 @@
+node_modules/
+uploads/
+server.log
+.DS_Store
+Thumbs.db
+react-app/dist/
+installer-app/
+installer-output/
+server-app/dist/
+server-app-build/
+server-app-output/
+server-mobile/dist/
+apk-output/
+website/downloads/
+deploy/
+.netlify/
+lib/
+android/.gradle/
+android/app/build/
+android/build/
+android/local.properties
+
+# Local Netlify folder
+.netlify

@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#b7ff3b" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>LAN//DROP Mobile</title>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+    <link rel="stylesheet" href="/styles.css?v=mobile1" />
+    <style>
+      * { box-sizing: border-box; }
+      html, body { min-height: 100%; }
+      body {
+        background:
+          radial-gradient(circle at 20% 0%, #16261c, transparent 45%),
+          #071008;
+        color: var(--ink, #e4ffda);
+        font-family: var(--font-ui, system-ui), sans-serif;
+        margin: 0;
+        padding: 0 18px calc(28px + env(safe-area-inset-bottom));
+      }
+      .m-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 18px 0 14px;
+        border-bottom: 3px solid var(--line, #d9f6cf);
+      }
+      .m-brand { font-family: var(--font-mono, monospace); font-weight: 700; font-size: 1.2rem; letter-spacing: -.06em; }
+      .m-brand span { background: var(--accent, #b7ff3b); color: #081207; padding: 2px 4px; border: 2px solid var(--line, #d9f6cf); }
+      .m-badge { font: 700 .58rem/1 var(--font-mono, monospace); letter-spacing: .1em; color: var(--accent, #b7ff3b); border: 2px solid var(--line, #d9f6cf); padding: 7px 9px; border-radius: 10px; }
+      .m-hero { text-align: center; padding: 42px 0 26px; }
+      .m-hero h1 { margin: 0; font-size: clamp(2rem, 11vw, 3.2rem); line-height: .95; letter-spacing: -.05em; text-transform: uppercase; }
+      .m-hero h1 em { font-style: normal; background: var(--accent, #b7ff3b); color: #081207; padding: 0 .08em; }
+      .m-hero p { margin: 16px auto 0; max-width: 30ch; color: var(--muted, #93b087); font-size: .85rem; line-height: 1.5; }
+      .m-card {
+        border: 3px solid var(--line, #d9f6cf);
+        border-radius: var(--radius, 18px);
+        background: linear-gradient(145deg, rgba(255,255,255,.1), rgba(255,255,255,.02));
+        backdrop-filter: blur(28px) saturate(180%);
+        -webkit-backdrop-filter: blur(28px) saturate(180%);
+        box-shadow: 7px 7px 0 rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.25);
+        padding: 22px 18px;
+        text-align: center;
+      }
+      .m-status { min-height: 22px; font: 700 .7rem/1.4 var(--font-mono, monospace); letter-spacing: .06em; text-transform: uppercase; color: var(--muted, #93b087); }
+      .m-status.ok { color: var(--accent, #b7ff3b); }
+      .m-status.error { color: #ff6a4d; }
+      .m-plus {
+        width: min(78vw, 220px);
+        aspect-ratio: 1;
+        margin: 8px auto 20px;
+        border: 3px solid var(--line, #d9f6cf);
+        border-radius: 32px;
+        background: linear-gradient(145deg, rgba(255,255,255,.22), rgba(255,255,255,.04));
+        box-shadow: inset 0 2px 0 rgba(255,255,255,.35), 0 18px 44px rgba(0,0,0,.45), 0 0 36px rgba(183,255,59,.18);
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        transition: transform .18s ease, box-shadow .18s ease;
+      }
+      .m-plus:active { transform: scale(.97); }
+      .m-plus span { font: 200 6rem/1 system-ui, sans-serif; color: #fff; text-shadow: 0 0 26px rgba(183,255,59,.5); transform: translateY(-6px); }
+      .m-label { font: 700 .72rem/1 var(--font-mono, monospace); letter-spacing: .12em; text-transform: uppercase; color: var(--accent, #b7ff3b); }
+      .m-note { margin-top: 12px; color: var(--muted, #93b087); font: .62rem/1.5 var(--font-mono, monospace); }
+      .m-actions { display: grid; gap: 10px; margin-top: 18px; }
+      .m-btn {
+        min-height: 52px;
+        border: 2px solid var(--line, #d9f6cf);
+        border-radius: 14px;
+        background: var(--accent, #b7ff3b);
+        color: #081207;
+        font: 700 .72rem/1 var(--font-mono, monospace);
+        letter-spacing: .08em;
+        text-transform: uppercase;
+        cursor: pointer;
+      }
+      .m-btn.ghost { background: transparent; color: var(--ink, #e4ffda); }
+      .m-scanner { display: none; margin-top: 18px; }
+      .m-scanner.on { display: block; }
+      video, canvas { width: 100%; border-radius: 14px; border: 2px solid var(--line, #d9f6cf); background: #000; }
+      canvas { display: none; }
+      .m-input {
+        width: 100%;
+        min-height: 48px;
+        margin-top: 10px;
+        padding: 10px 12px;
+        border: 2px solid var(--line, #d9f6cf);
+        border-radius: 12px;
+        background: rgba(0,0,0,.3);
+        color: var(--ink, #e4ffda);
+        font: .68rem/1.3 var(--font-mono, monospace);
+      }
+      .m-hint { margin-top: 20px; text-align: center; color: var(--muted, #93b087); font: .6rem/1.5 var(--font-mono, monospace); }
+      .m-hint a { color: var(--accent, #b7ff3b); }
+    </style>
+  </head>
+  <body>
+    <header class="m-top">
+      <div class="m-brand">LAN<span>//</span>DROP</div>
+      <div class="m-badge" id="device-badge">PHONE</div>
+    </header>
+
+    <section class="m-hero">
+      <h1>ADD THIS<br /><em>DEVICE</em></h1>
+      <p>Scan the QR shown on your computer, or tap the plus and point your camera at it.</p>
+    </section>
+
+    <section class="m-card">
+      <div class="m-status" id="status">READY TO PAIR</div>
+      <div class="m-plus" id="add" role="button" tabindex="0" aria-label="Add device">
+        <span aria-hidden="true">+</span>
+      </div>
+      <div class="m-label">ADD DEVICE</div>
+      <div class="m-note" id="name-note">This device will appear on your computer.</div>
+
+      <div class="m-scanner" id="scanner">
+        <video id="video" playsinline></video>
+        <canvas id="canvas"></canvas>
+        <input class="m-input" id="manual" placeholder="PASTE PAIR LINK" />
+        <div class="m-actions">
+          <button class="m-btn" id="manual-connect">CONNECT</button>
+          <button class="m-btn ghost" id="scanner-close">CANCEL</button>
+        </div>
+      </div>
+    </section>
+
+    <p class="m-hint">
+      INSTALL THIS PAGE FROM YOUR BROWSER MENU TO USE IT LIKE AN APP.<br />
+      <a href="/" id="web-link">OPEN THE FILE SHARE PAGE</a>
+    </p>
+
+    <script>
+      const qs = new URLSearchParams(location.search);
+      const server = (qs.get('server') || location.origin).replace(/\/$/, '');
+      const statusEl = document.getElementById('status');
+      const scannerEl = document.getElementById('scanner');
+      const video = document.getElementById('video');
+      const canvas = document.getElementById('canvas');
+      const manual = document.getElementById('manual');
+
+      function makeId() {
+        if (crypto && crypto.randomUUID) return crypto.randomUUID();
+        return 'mobile_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+      }
+
+      let id = localStorage.getItem('landrop-mobile-id') || makeId();
+      localStorage.setItem('landrop-mobile-id', id);
+
+      function detectType() {
+        const ua = navigator.userAgent;
+        if (/iPhone/i.test(ua)) return 'IPHONE';
+        if (/iPad|Tablet/i.test(ua)) return 'TABLET';
+        if (/Android/i.test(ua)) return 'PHONE';
+        return 'PHONE';
+      }
+      const type = detectType();
+      let name = localStorage.getItem('landrop-mobile-name') || (type === 'IPHONE' ? 'IPHONE' : type === 'TABLET' ? 'TABLET' : 'PHONE');
+      name = name.toUpperCase().slice(0, 16);
+      localStorage.setItem('landrop-mobile-name', name);
+
+      document.getElementById('device-badge').textContent = name;
+      document.getElementById('name-note').textContent = `${name} will appear on your computer.`;
+      document.getElementById('web-link').href = server + '/';
+
+      function setStatus(text, kind) {
+        statusEl.textContent = text;
+        statusEl.className = 'm-status' + (kind ? ' ' + kind : '');
+      }
+
+      async function register() {
+        await fetch(server + '/api/register?id=' + encodeURIComponent(id) +
+          '&label=' + encodeURIComponent(name) + '&type=' + encodeURIComponent(type), { method: 'POST' });
+      }
+
+      async function claimPair(token) {
+        setStatus('PAIRING...');
+        try {
+          const response = await fetch(
+            server + '/api/pair/' + encodeURIComponent(token) +
+            '/claim?client=' + encodeURIComponent(id) +
+            '&label=' + encodeURIComponent(name) +
+            '&type=' + encodeURIComponent(type),
+            { method: 'POST' },
+          );
+          const data = await response.json().catch(() => ({}));
+          if (response.status === 403) {
+            setStatus('OPEN THIS QR ON A PHONE', 'error');
+            return;
+          }
+          if (!response.ok) {
+            setStatus(data.error || 'PAIR FAILED', 'error');
+            return;
+          }
+          await register();
+          setStatus('DEVICE ADDED', 'ok');
+        } catch {
+          setStatus('CANNOT REACH SERVER', 'error');
+        }
+      }
+
+      const pair = qs.get('pair');
+      if (pair) {
+        claimPair(pair);
+      } else {
+        register();
+      }
+
+      let stream = null;
+      let scanTimer = null;
+
+      function stopScanner() {
+        if (scanTimer) clearInterval(scanTimer);
+        scanTimer = null;
+        if (stream) {
+          stream.getTracks().forEach((track) => track.stop());
+          stream = null;
+        }
+        video.srcObject = null;
+        scannerEl.classList.remove('on');
+      }
+
+      async function startScanner() {
+        if (scannerEl.classList.contains('on')) {
+          stopScanner();
+          return;
+        }
+
+        window.onQrScanned = handleScan;
+
+        if (window.AndroidBridge && typeof window.AndroidBridge.scanQr === 'function') {
+          setStatus('OPENING SCANNER...');
+          window.AndroidBridge.scanQr();
+          return;
+        }
+
+        scannerEl.classList.add('on');
+        setStatus('OPENING CAMERA...');
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          setStatus('CAMERA UNAVAILABLE — PASTE LINK', 'error');
+          manual.focus();
+          return;
+        }
+
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: 'environment' } },
+            audio: false,
+          });
+          video.srcObject = stream;
+          await video.play();
+          setStatus('POINT AT THE QR CODE');
+
+          if (typeof BarcodeDetector === 'function') {
+            const detector = new BarcodeDetector({ formats: ['qr_code'] });
+            scanTimer = setInterval(async () => {
+              if (video.readyState !== video.HAVE_ENOUGH_DATA) return;
+              try {
+                const codes = await detector.detect(video);
+                if (codes.length && codes[0].rawValue) {
+                  handleScan(codes[0].rawValue);
+                }
+              } catch {}
+            }, 250);
+          } else {
+            setStatus('SCANNER NOT SUPPORTED — PASTE LINK', 'error');
+            manual.focus();
+          }
+        } catch {
+          setStatus('CAMERA BLOCKED — PASTE LINK', 'error');
+          manual.focus();
+        }
+      }
+
+      function handleScan(value) {
+        try {
+          const url = new URL(value);
+          if (!url.searchParams.has('pair')) throw new Error('Not a pairing QR');
+          stopScanner();
+          location.href = url.toString();
+        } catch {
+          setStatus('NOT A LAN//DROP QR', 'error');
+        }
+      }
+
+      document.getElementById('add').addEventListener('click', startScanner);
+      document.getElementById('add').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          startScanner();
+        }
+      });
+      document.getElementById('scanner-close').addEventListener('click', () => {
+        stopScanner();
+        setStatus('READY TO PAIR');
+      });
+      document.getElementById('manual-connect').addEventListener('click', () => {
+        const value = manual.value.trim();
+        if (value) handleScan(value);
+      });
+
+      if ('serviceWorker' in navigator && location.protocol === 'https:') {
+        navigator.serviceWorker.register('/mobile-sw.js').catch(() => {});
+      }
+    </script>
+  </body>
+</html>

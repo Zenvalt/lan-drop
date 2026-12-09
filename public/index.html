@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>LAN//DROP — share files on your WiFi</title>
+    <meta
+      name="description"
+      content="Drop files to any device on your WiFi. No accounts, no cloud, no nonsense."
+    />
+    <meta name="theme-color" content="#e7ffdc" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script>
+      // Pick the theme before the first paint to avoid a flash.
+      (function () {
+        try {
+          var saved = localStorage.getItem('landrop-theme');
+          var theme =
+            saved === 'dark' || saved === 'light'
+              ? saved
+              : window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light';
+          document.documentElement.dataset.theme = theme;
+        } catch (error) {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="/styles.css?v=6" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand" aria-label="LAN DROP">
+        LAN<span class="brand__slash">//</span>DROP
+      </div>
+      <div class="top__right">
+        <div class="status" id="status" data-state="connecting" aria-live="polite">
+          <span class="status__dot" aria-hidden="true"></span>
+          <span class="status__text" id="status-label">CONNECTING</span>
+        </div>
+        <button
+          class="btn btn--ghost theme-toggle"
+          id="theme-toggle"
+          type="button"
+          aria-label="Switch to dark mode"
+        >
+          <svg class="icon icon--moon" viewBox="0 0 16 16" aria-hidden="true">
+            <path
+              d="M12.8 9.6A5.6 5.6 0 0 1 6.4 3.2 5.7 5.7 0 1 0 12.8 9.6Z"
+              fill="currentColor"
+              stroke="currentColor"
+              stroke-linejoin="miter"
+            />
+          </svg>
+          <svg class="icon icon--sun" viewBox="0 0 16 16" aria-hidden="true">
+            <circle cx="8" cy="8" r="3" fill="currentColor" />
+            <path
+              d="M8 1v2M8 13v2M1 8h2M13 8h2M3.05 3.05l1.4 1.4M11.55 11.55l1.4 1.4M3.05 12.95l1.4-1.4M11.55 4.45l1.4-1.4"
+              stroke="currentColor"
+              stroke-width="1.5"
+            />
+          </svg>
+          <span id="theme-label">DARK</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker__track">
+        <div class="ticker__group">
+          <span>SAME WIFI</span><b>///</b>
+          <span>NO CLOUDS</span><b>///</b>
+          <span>NO ACCOUNTS</span><b>///</b>
+          <span>JUST DROP IT</span><b>///</b>
+          <span>FILES STAY LOCAL</span><b>///</b>
+          <span>NO CODES NEEDED</span><b>///</b>
+        </div>
+        <div class="ticker__group">
+          <span>SAME WIFI</span><b>///</b>
+          <span>NO CLOUDS</span><b>///</b>
+          <span>NO ACCOUNTS</span><b>///</b>
+          <span>JUST DROP IT</span><b>///</b>
+          <span>FILES STAY LOCAL</span><b>///</b>
+          <span>NO CODES NEEDED</span><b>///</b>
+        </div>
+      </div>
+    </div>
+
+    <main>
+      <section class="intro">
+        <h1>DROP FILES.<br /><em>ACROSS YOUR WIFI.</em></h1>
+        <p>
+          <span class="intro__tag">SAME WIFI / NO CLOUD</span>
+          Send anything to any device on your WiFi. No accounts, no room codes,
+          no setup. Everyone sees every file.
+        </p>
+      </section>
+
+      <div class="grid">
+        <section class="panel room" aria-labelledby="room-title">
+          <div class="panel__head">
+            <h2 id="room-title">CONNECT</h2>
+            <span class="panel__index">01</span>
+          </div>
+
+          <div class="room__body">
+            <div class="room__left">
+              <span class="micro">SHARED WIFI SPACE</span>
+              <div class="code code--message">NO CODE<br />NEEDED</div>
+            </div>
+
+            <figure class="qr">
+              <div class="qr__code" id="qr">
+                <span class="qr__placeholder" aria-hidden="true">+ +<br />+ +</span>
+              </div>
+              <figcaption>SCAN TO OPEN</figcaption>
+            </figure>
+          </div>
+
+          <div class="room__url">
+            <span>ADDRESS</span>
+            <code id="lan-url">finding address…</code>
+          </div>
+
+          <div class="room__foot">
+            <div class="peers" id="peers" aria-live="polite">
+              <span class="peer peer--self">YOU / DEVICE</span>
+            </div>
+          </div>
+
+          <p class="room__hint">
+            Open this address on any device on the same WiFi. Everyone shares one
+            file space — no pairing or codes.
+          </p>
+        </section>
+
+        <section class="panel drop" aria-labelledby="drop-title">
+          <div class="panel__head">
+            <h2 id="drop-title">DROP ZONE</h2>
+            <span class="panel__index">02</span>
+          </div>
+
+          <button class="dropzone" id="dropzone" type="button">
+            <span class="dropzone__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path
+                  d="M12 3v11m0 0 4.5-4.5M12 14 7.5 9.5M4 20h16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                  stroke-linecap="square"
+                />
+              </svg>
+            </span>
+            <span class="dropzone__title">DROP FILES HERE</span>
+            <span class="dropzone__sub">OR TAP TO BROWSE</span>
+          </button>
+
+          <div class="drop__meta">
+            <span>LOCAL ONLY / 2 GB MAX</span>
+            <span id="upload-count">READY</span>
+          </div>
+
+          <input id="file-input" type="file" multiple hidden />
+        </section>
+      </div>
+
+      <section class="panel files" aria-labelledby="files-title">
+        <div class="panel__head">
+          <h2 id="files-title">FILES</h2>
+          <div class="files__tools">
+            <span class="files__count" id="file-count">0 ITEMS</span>
+            <button class="btn btn--tiny btn--danger" id="purge" type="button" disabled>
+              PURGE
+            </button>
+            <span class="panel__index">03</span>
+          </div>
+        </div>
+
+        <div class="empty" id="empty">
+          <span>NOTHING HERE YET.</span>
+          <span class="empty__muted">DROP A FILE TO GET STARTED.</span>
+        </div>
+
+        <ul class="filelist" id="file-list" aria-label="Shared files"></ul>
+
+        <p class="files__note" id="files-note">
+          FILES AUTO-DELETE AFTER 12 HOURS OR WHEN YOU PURGE.
+        </p>
+      </section>
+
+      <noscript>
+        <p class="noscript">
+          LAN//DROP needs JavaScript to upload files and sync the room.
+        </p>
+      </noscript>
+    </main>
+
+    <footer>
+      <span>LAN//DROP / LOCAL FILE SHARE</span>
+      <span class="footer__mid">NO CLOUD / NO ACCOUNTS / JUST WIFI</span>
+      <span>© <span id="year"></span> YOUR NETWORK</span>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="/vendor/qrcode.js?v=6"></script>
+    <script src="/app.js?v=6"></script>
+  </body>
+</html>

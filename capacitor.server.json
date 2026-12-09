@@ -1,0 +1,8 @@
+{
+  "appId": "com.landrop.server",
+  "appName": "LAN DROP Server",
+  "webDir": "server-mobile/dist",
+  "android": {
+    "allowMixedContent": true
+  }
+}
