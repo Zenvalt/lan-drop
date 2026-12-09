@@ -1,5 +1,10 @@
 # LAN//DROP
 
+**Website:** https://landrop-app.netlify.app
+**Source:** https://github.com/Zenvalt/lan-drop
+**Downloads:** https://github.com/Zenvalt/lan-drop/releases/tag/v1.0.0
+
+
 A tiny local file-sharing site with a brutalist green UI and a light/dark switch.
 Run it on one computer, then open it on your phone, tablet, or another computer
 on the **same WiFi**. There are no room codes or pairing — everyone on the WiFi
