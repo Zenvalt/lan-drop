@@ -137,6 +137,23 @@ The downloadable files are copied into `website/downloads/` (gitignored — they
 are too large for Git). For real hosting, put them in GitHub Releases or another
 file host and change the `href` values in `index.html`.
 
+## Linux (Ubuntu / Debian, amd64)
+
+Install from the signed APT repository hosted on GitHub Pages:
+
+```bash
+curl -fsSL https://zenvalt.github.io/lan-drop/setup.sh | sudo bash
+sudo apt install lan-drop
+```
+
+The package installs two commands: `lan-drop` (full desktop app) and
+`lan-drop-server` (small server/address window). The `.deb` is hosted in the
+[GitHub Release](https://github.com/Zenvalt/lan-drop/releases/tag/v1.0.0);
+the Pages site only hosts the signed repository metadata.
+
+Rebuild it with `npm run build:linux`, `npm run build:deb`, then
+`npm run publish:apt` and `npm run publish:pages`.
+
 ## Android APKs
 
 Build both phone apps with:

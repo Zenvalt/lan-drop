@@ -18,6 +18,9 @@
     "server:app": "vite build --config vite.server.config.mjs && electron server-app/electron/main.cjs",
     "build:server-exe": "node scripts/build-server-app.mjs",
     "build:apks": "node scripts/build-apks.mjs",
+    "build:linux": "node scripts/build-linux.mjs",
+    "build:deb": "node scripts/build-deb.mjs",
+    "publish:apt": "node scripts/publish-apt.mjs",
     "build:icon": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/make-icon.ps1"
   },
   "engines": {

@@ -220,6 +220,21 @@ main { max-width: 1080px; margin: 0 auto; padding: 0 22px 60px; }
   line-height: 1.7;
 }
 
+.terminal {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 14px;
+  padding: 12px;
+  overflow-x: auto;
+  border: 2px solid var(--line);
+  border-radius: 9px;
+  background: var(--bg);
+  font-family: var(--mono);
+  font-size: 0.56rem;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
 .downloads { display: grid; gap: 10px; margin-top: auto; }
 
 .dl {

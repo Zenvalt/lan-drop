@@ -27,7 +27,10 @@ function findNode() {
     return process.env.LAN_DROP_NODE;
   }
   const candidates = [
-    path.join(process.resourcesPath || '', 'node.exe'),
+    path.join(
+      process.resourcesPath || '',
+      process.platform === 'win32' ? 'node.exe' : 'node',
+    ),
     path.join(process.env.ProgramFiles || '', 'nodejs', 'node.exe'),
     path.join(process.env['ProgramFiles(x86)'] || '', 'nodejs', 'node.exe'),
   ];
