@@ -1,0 +1,14 @@
+Package: lan-drop
+Version: 1.0.0
+Architecture: amd64
+Maintainer: LAN//DROP <zenvalt@users.noreply.github.com>
+Homepage: https://landrop-app.netlify.app
+Filename: https://github.com/Zenvalt/lan-drop/releases/download/v1.0.0/lan-drop_1.0.0_amd64.deb
+Size: 337494336
+MD5sum: b6ec837d1dc8b84e7a7bfffe7ffb66f8
+SHA256: be3e0b3ffe35fa4f63a7ab3559c216a2d7f4c10327cb4795d6a90e2a0940bf0d
+Section: utils
+Priority: optional
+Description: Local file sharing over your WiFi
+ LAN//DROP shares files between devices on the same WiFi with no cloud
+ and no accounts. Includes the desktop app and a server controller.
